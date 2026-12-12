@@ -358,14 +358,14 @@
       "id": "weblinks",
       "name": "Weblinks",
       "description": "Sites you open by name: type Facebook, press Enter. Shows each site's favicon.",
-      "platforms": ["macos", "linux", "windows"],
+      "platforms": ["linux"],
       "look": "0.6.12",
       "requires": ["python3"],
       "files": ["weblinks.toml"],
       "bin": ["weblinks-rows"],
       "readme": "sources/weblinks/README.md",
       "path": "sources/weblinks/",
-      "hash": "sha256:fc6c5c64b27c79e37a74de43b1fb46d66ca28c569e85aea52788c475531b679f"
+      "hash": "sha256:748582ba59db650875731fbb3de5ecfac4dc2cc740498158937bef87c0453816"
     },
     {
       "id": "work-setup",

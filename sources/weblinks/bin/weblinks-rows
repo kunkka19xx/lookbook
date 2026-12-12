@@ -62,4 +62,8 @@ for line in LINKS.strip().splitlines():
     icon = parts[2] if len(parts) > 2 and parts[2] else favicon(url)
     if icon:
         row["icon"] = icon
-    print(json.dumps(row, ensure_ascii=False))
+    # Plain ASCII on purpose: an emoji or an accent is written as a \u escape.
+    # Look reads the output as UTF-8, but Python on Windows writes a pipe in
+    # the legacy code page, where an emoji icon cannot be encoded at all and
+    # stops the script, and an accented title arrives garbled.
+    print(json.dumps(row))

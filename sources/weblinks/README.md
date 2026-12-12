@@ -11,7 +11,8 @@ with nothing to type after the name.
 [browser-history](../browser-history/README.md) source is optional: it caches
 the favicons the rows borrow, and without it every row shows the 🔗 fallback.
 
-**Platforms.** macOS, Linux and Windows, from one unchanged file.
+**Platforms.** Linux. The file is written to run unchanged on macOS and Windows
+as well, but is untested there.
 
 ## Install
 
@@ -55,8 +56,7 @@ an emoji, or the path to an image.
 
 ## One file for every platform
 
-Nothing needs changing per OS, which is the part the quicklinks source cannot
-do: its rows are `open "<url>"`, so Linux and Windows need a `sed`.
+Nothing in the source names an OS:
 
 - **Opening** is `python -m webbrowser <url>`, which asks Python for the system's
   default browser, instead of `open` / `xdg-open` / `start ""`. The line tries
