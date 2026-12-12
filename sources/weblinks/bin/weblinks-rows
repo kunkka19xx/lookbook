@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Sites you open by name, as Look rows: one JSON object per line.
+
+Declared by ~/.look/sources/weblinks.toml. Look runs this on reload
+(Cmd/Ctrl+Shift+;), never per keystroke.
+
+The list is ~/.look/weblinks.txt, one `url | title | icon` line per site. To
+add a site, add a line there and reload Look. The file is yours: installing or
+updating this example replaces this script and never touches it, which is why
+the links do not live in here. Several addresses on one line are a group,
+opened as one tab each. The first run creates the file from DEFAULTS, so
+there is a file to edit straight after installing.
+
+Runs unchanged on macOS, Linux and Windows: only the standard library, paths
+built with os.path, and the file read and written as UTF-8 whatever the locale.
+"""
+
+import json
+import os
+from urllib.parse import urlparse
+
+LINKS_FILE = os.path.expanduser(
+    os.environ.get("LOOK_WEBLINKS_FILE") or "~/.look/weblinks.txt"
+)
+
+# What LINKS_FILE starts as.
+DEFAULTS = """\
+# Your weblinks, one per line:  url | title | optional icon
+#
+# Leave the icon out and the row shows the site's favicon, from the cache the
+# browser-history source fills, or the block's icon when none is cached. Give
+# an emoji or an image path as the third field to pin one.
+#
+# Several addresses on one line, separated by spaces, make a group: Enter
+# opens each in its own tab. For instance, with the # taken off:
+#
+#   https://mail.google.com https://calendar.google.com | Morning | ☀️
+#
+# Add, change or delete a line, then reload Look: Cmd+Shift+; on macOS,
+# Ctrl+Shift+; elsewhere.
+
+https://www.facebook.com | Facebook
+https://www.youtube.com  | YouTube
+https://www.linkedin.com | LinkedIn
+https://x.com            | X
+"""
+
+# One PNG per host: the host, a port's colon turned into an underscore, '.png'.
+# Read here, never written. expanduser resolves ~ to the home directory on
+# every platform, including USERPROFILE on Windows.
+ICONS = os.environ.get("LOOK_WEBLINKS_ICONS") or os.path.expanduser(
+    "~/.look/cache/favicons"
+)
+
+
+def read_list():
+    """The list's text, creating the file from DEFAULTS the first time.
+
+    A file that cannot be written (a read-only home, a missing drive) is not a
+    reason to show nothing: the defaults are still the list.
+    """
+    if not os.path.isfile(LINKS_FILE):
+        try:
+            os.makedirs(os.path.dirname(LINKS_FILE), exist_ok=True)
+            with open(LINKS_FILE, "w", encoding="utf-8") as f:
+                f.write(DEFAULTS)
+        except OSError:
+            return DEFAULTS
+    with open(LINKS_FILE, encoding="utf-8") as f:
+        return f.read()
+
+
+def favicon(url):
+    """The cached favicon for this URL's host, or None.
+
+    An icon path that does not resolve is drawn as its own text, so this only
+    returns a path when the file is really there. www. is tried both ways,
+    because a browser may have visited either.
+    """
+    host = urlparse(url).netloc.replace(":", "_")
+    bare = host[4:] if host.startswith("www.") else host
+    for name in (host, bare, "www." + bare):
+        path = os.path.join(ICONS, name + ".png")
+        if os.path.isfile(path):
+            return path
+    return None
+
+
+for line in read_list().splitlines():
+    if not line.strip() or line.lstrip().startswith("#"):
+        continue
+    parts = [p.strip() for p in line.split("|")]
+    urls = parts[0].split()
+    if len(parts) < 2 or not urls:
+        continue
+    pinned = parts[2] if len(parts) > 2 else ""
+    # The id is every address, space-separated, which is what `open` splits
+    # into one tab each. A space cannot be part of an address (it is %20
+    # there), so a single link and a group are the same thing to the block.
+    row = {"id": " ".join(urls), "title": parts[1] or parts[0]}
+    if len(urls) == 1:
+        row["subtitle"] = urlparse(urls[0]).netloc
+        icon = pinned or favicon(urls[0])
+    else:
+        # A group is not any one of its sites, so it gets no site's favicon.
+        hosts = ", ".join(urlparse(u).netloc for u in urls)
+        row["subtitle"] = f"{len(urls)} tabs: {hosts}"
+        icon = pinned or "📑"
+    if icon:
+        row["icon"] = icon
+    # Plain ASCII on purpose: an emoji or an accent is written as a \u escape.
+    # Look reads the output as UTF-8, but Python on Windows writes a pipe in
+    # the legacy code page, where an emoji icon cannot be encoded at all and
+    # stops the script, and an accented title arrives garbled.
+    print(json.dumps(row))

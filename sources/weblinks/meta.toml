@@ -1,0 +1,7 @@
+# What the catalog shows before you install this. `make index` reads it.
+
+name        = "Weblinks"
+description = "Sites you open by name, from a list you edit. A group opens as tabs. Shows favicons."
+platforms   = ["macos", "linux"]
+look        = "0.6.12"
+requires    = ["python3"]
