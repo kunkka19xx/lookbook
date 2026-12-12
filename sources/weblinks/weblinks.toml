@@ -1,11 +1,18 @@
 # Sites you open by name. Type `facebook`, press Enter, and the site opens.
 #
-# Not a search box: there is no `{arg}` and nothing to type after the name.
-# That is what separates this from the quicklinks source, whose rows are search
-# boxes (`ghs ripgrep`). This one is the plain "take me to that site" row.
+# The rows are not search boxes: nothing is typed after a site's name. That is
+# what separates them from the quicklinks source, whose rows are search boxes
+# (`ghs ripgrep`). These are the plain "take me to that site" rows.
 #
-# The list of sites is in bin/weblinks-rows, one line each. Add a line there and
-# reload Look; there is no block per link.
+# The list is ~/.look/weblinks.txt, one `url | title | icon` line per site:
+# add a line there and reload Look. It is a file of its own so that installing
+# or updating this example, which replaces bin/weblinks-rows, never takes your
+# links with it. The first run creates it with four sites in it.
+#
+# Several addresses on one line, separated by spaces, are a group: one row,
+# and Enter opens each address in its own tab. The row's id is the addresses
+# themselves, space-separated (a space is never part of an address), so a
+# single link is just a group of one and both go through the same `open`.
 #
 # `format = "json"` is here for the per-row `icon`, as in the emoji source: a
 # row with no icon of its own shows the site's favicon, and the block's 🔗 when
@@ -14,11 +21,17 @@
 # One file for macOS, Linux and Windows, with nothing to change per platform.
 # Two things make that possible, and both are the point of this file:
 #
-#   `open`  is `python -m webbrowser`, which opens the system's default browser
-#           on every OS, instead of `open` (macOS) / `xdg-open` (Linux) /
-#           `start ""` (Windows), which exist on one OS each. `python3` is the
-#           name on macOS and Linux and `python` on Windows, so the line tries
-#           one and then the other. `||` means the same in sh and in cmd.
+#   `open`  is Python's webbrowser module, which opens the system's default
+#           browser on every OS, instead of `open` (macOS) / `xdg-open`
+#           (Linux) / `start ""` (Windows), which exist on one OS each. It is a
+#           one-line `-c` program rather than `-m webbrowser` because Look
+#           hands `{id}` over as ONE argument, and a group's id is several
+#           addresses: the program splits it and opens a tab for each. The
+#           program has no `$`, `%`, backtick, backslash or brace, so sh, cmd
+#           and Look's own `{placeholders}` all pass it through untouched.
+#           `python3` is the name on macOS and Linux and `python` on Windows,
+#           so the line tries one and then the other. `||` means the same in
+#           sh and in cmd.
 #
 #   `cwd`   is a path key, so Look expands the `~` itself on every platform.
 #           In a command, `~` is the shell's job and cmd.exe has none. Running
@@ -33,7 +46,14 @@ icon   = "🔗"
 format = "json"
 cwd    = "~/.look/bin"
 run    = "python3 weblinks-rows || python weblinks-rows"
-open   = "python3 -m webbrowser {id} || python -m webbrowser {id}"
+open   = """\
+  python3 -c "import sys,webbrowser;[webbrowser.open_new_tab(u) for u in sys.argv[1].split()]" {id} \
+  || python -c "import sys,webbrowser;[webbrowser.open_new_tab(u) for u in sys.argv[1].split()]" {id}"""
+
+# What Enter will open, one address per line: for a group, every tab.
+preview = """\
+  python3 -c "import sys;u=sys.argv[1].split();print('Enter opens '+str(len(u))+(' tabs:' if len(u)>1 else ' tab:'),*u,sep=chr(10))" {id} \
+  || python -c "import sys;u=sys.argv[1].split();print('Enter opens '+str(len(u))+(' tabs:' if len(u)>1 else ' tab:'),*u,sep=chr(10))" {id}"""
 
 # Lifts these rows above browser history, which has a row for every page of
 # the same site: dozens titled "Facebook", with the same favicon. Both match
@@ -41,3 +61,4 @@ open   = "python3 -m webbrowser {id} || python -m webbrowser {id}"
 # use, 25 plus 5 per doubling of uses: about 75 at a thousand. 100 clears
 # that, and this block is a handful of rows the user picked, never a flood.
 bias   = 100
+

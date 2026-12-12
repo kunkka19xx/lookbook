@@ -4,23 +4,41 @@
 Declared by ~/.look/sources/weblinks.toml. Look runs this on reload
 (Cmd/Ctrl+Shift+;), never per keystroke.
 
-To add a site, add a line to LINKS. That is the whole of it.
+The list is ~/.look/weblinks.txt, one `url | title | icon` line per site. To
+add a site, add a line there and reload Look. The file is yours: installing or
+updating this example replaces this script and never touches it, which is why
+the links do not live in here. Several addresses on one line are a group,
+opened as one tab each. The first run creates the file from DEFAULTS, so
+there is a file to edit straight after installing.
 
-Runs unchanged on macOS, Linux and Windows: it uses only the standard library,
-and builds the favicon path with os.path rather than a hard-coded separator.
+Runs unchanged on macOS, Linux and Windows: only the standard library, paths
+built with os.path, and the file read and written as UTF-8 whatever the locale.
 """
 
 import json
 import os
 from urllib.parse import urlparse
 
-# url | title | optional icon
+LINKS_FILE = os.path.expanduser(
+    os.environ.get("LOOK_WEBLINKS_FILE") or "~/.look/weblinks.txt"
+)
+
+# What LINKS_FILE starts as.
+DEFAULTS = """\
+# Your weblinks, one per line:  url | title | optional icon
 #
-# Leave the icon out and the row shows the site's own favicon, read from the
-# cache the browser-history source fills (see ICONS below). A site with no
-# cached favicon falls back to the block's own icon. Give an emoji or an image
-# path as the third field to pin one.
-LINKS = """
+# Leave the icon out and the row shows the site's favicon, from the cache the
+# browser-history source fills, or the block's icon when none is cached. Give
+# an emoji or an image path as the third field to pin one.
+#
+# Several addresses on one line, separated by spaces, make a group: Enter
+# opens each in its own tab. For instance, with the # taken off:
+#
+#   https://mail.google.com https://calendar.google.com | Morning | ☀️
+#
+# Add, change or delete a line, then reload Look: Cmd+Shift+; on macOS,
+# Ctrl+Shift+; elsewhere.
+
 https://www.facebook.com | Facebook
 https://www.youtube.com  | YouTube
 https://www.linkedin.com | LinkedIn
@@ -33,6 +51,23 @@ https://x.com            | X
 ICONS = os.environ.get("LOOK_WEBLINKS_ICONS") or os.path.expanduser(
     "~/.look/cache/favicons"
 )
+
+
+def read_list():
+    """The list's text, creating the file from DEFAULTS the first time.
+
+    A file that cannot be written (a read-only home, a missing drive) is not a
+    reason to show nothing: the defaults are still the list.
+    """
+    if not os.path.isfile(LINKS_FILE):
+        try:
+            os.makedirs(os.path.dirname(LINKS_FILE), exist_ok=True)
+            with open(LINKS_FILE, "w", encoding="utf-8") as f:
+                f.write(DEFAULTS)
+        except OSError:
+            return DEFAULTS
+    with open(LINKS_FILE, encoding="utf-8") as f:
+        return f.read()
 
 
 def favicon(url):
@@ -51,15 +86,26 @@ def favicon(url):
     return None
 
 
-for line in LINKS.strip().splitlines():
+for line in read_list().splitlines():
     if not line.strip() or line.lstrip().startswith("#"):
         continue
     parts = [p.strip() for p in line.split("|")]
-    if len(parts) < 2:
+    urls = parts[0].split()
+    if len(parts) < 2 or not urls:
         continue
-    url, title = parts[0], parts[1]
-    row = {"id": url, "title": title, "subtitle": urlparse(url).netloc}
-    icon = parts[2] if len(parts) > 2 and parts[2] else favicon(url)
+    pinned = parts[2] if len(parts) > 2 else ""
+    # The id is every address, space-separated, which is what `open` splits
+    # into one tab each. A space cannot be part of an address (it is %20
+    # there), so a single link and a group are the same thing to the block.
+    row = {"id": " ".join(urls), "title": parts[1] or parts[0]}
+    if len(urls) == 1:
+        row["subtitle"] = urlparse(urls[0]).netloc
+        icon = pinned or favicon(urls[0])
+    else:
+        # A group is not any one of its sites, so it gets no site's favicon.
+        hosts = ", ".join(urlparse(u).netloc for u in urls)
+        row["subtitle"] = f"{len(urls)} tabs: {hosts}"
+        icon = pinned or "📑"
     if icon:
         row["icon"] = icon
     # Plain ASCII on purpose: an emoji or an accent is written as a \u escape.

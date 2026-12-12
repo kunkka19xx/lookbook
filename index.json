@@ -357,7 +357,7 @@
     {
       "id": "weblinks",
       "name": "Weblinks",
-      "description": "Sites you open by name: type Facebook, press Enter. Shows each site's favicon.",
+      "description": "Sites you open by name, from a list you edit. A group opens as tabs. Shows favicons.",
       "platforms": ["macos", "linux"],
       "look": "0.6.12",
       "requires": ["python3"],
@@ -365,7 +365,7 @@
       "bin": ["weblinks-rows"],
       "readme": "sources/weblinks/README.md",
       "path": "sources/weblinks/",
-      "hash": "sha256:167cc67bc4aa43f81c4eac9a4005d329d6b2852dfd8dd53ce21325b22f262218"
+      "hash": "sha256:e821ab96f8d911a7a8e454efe7574e164a72a442a40f47637cdec7e1de96d011"
     },
     {
       "id": "work-setup",
