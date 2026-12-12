@@ -11,7 +11,7 @@ with nothing to type after the name.
 [browser-history](../browser-history/README.md) source is optional: it caches
 the favicons the rows borrow, and without it every row shows the 🔗 fallback.
 
-**Platforms.** Linux. The file is written to run unchanged on macOS and Windows
+**Platforms.** macOS and Linux. The file is written to run unchanged on Windows
 as well, but is untested there.
 
 ## Install

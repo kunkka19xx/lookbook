@@ -2,6 +2,6 @@
 
 name        = "Weblinks"
 description = "Sites you open by name: type Facebook, press Enter. Shows each site's favicon."
-platforms   = ["linux"]
+platforms   = ["macos", "linux"]
 look        = "0.6.12"
 requires    = ["python3"]

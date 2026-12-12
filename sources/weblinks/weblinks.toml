@@ -34,3 +34,10 @@ format = "json"
 cwd    = "~/.look/bin"
 run    = "python3 weblinks-rows || python weblinks-rows"
 open   = "python3 -m webbrowser {id} || python -m webbrowser {id}"
+
+# Lifts these rows above browser history, which has a row for every page of
+# the same site: dozens titled "Facebook", with the same favicon. Both match
+# `facebook` on the title alike, so history wins only on what Look adds for
+# use, 25 plus 5 per doubling of uses: about 75 at a thousand. 100 clears
+# that, and this block is a handful of rows the user picked, never a flood.
+bias   = 100
