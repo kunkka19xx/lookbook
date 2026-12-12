@@ -1,0 +1,7 @@
+# What the catalog shows before you install this. `make index` reads it.
+
+name        = "Weblinks"
+description = "Sites you open by name: type Facebook, press Enter. Shows each site's favicon."
+platforms   = ["macos", "linux", "windows"]
+look        = "0.6.12"
+requires    = ["python3"]

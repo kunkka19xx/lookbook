@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Sites you open by name, as Look rows: one JSON object per line.
+
+Declared by ~/.look/sources/weblinks.toml. Look runs this on reload
+(Cmd/Ctrl+Shift+;), never per keystroke.
+
+To add a site, add a line to LINKS. That is the whole of it.
+
+Runs unchanged on macOS, Linux and Windows: it uses only the standard library,
+and builds the favicon path with os.path rather than a hard-coded separator.
+"""
+
+import json
+import os
+from urllib.parse import urlparse
+
+# url | title | optional icon
+#
+# Leave the icon out and the row shows the site's own favicon, read from the
+# cache the browser-history source fills (see ICONS below). A site with no
+# cached favicon falls back to the block's own icon. Give an emoji or an image
+# path as the third field to pin one.
+LINKS = """
+https://www.facebook.com | Facebook
+https://www.youtube.com  | YouTube
+https://www.linkedin.com | LinkedIn
+https://x.com            | X
+"""
+
+# One PNG per host: the host, a port's colon turned into an underscore, '.png'.
+# Read here, never written. expanduser resolves ~ to the home directory on
+# every platform, including USERPROFILE on Windows.
+ICONS = os.environ.get("LOOK_WEBLINKS_ICONS") or os.path.expanduser(
+    "~/.look/cache/favicons"
+)
+
+
+def favicon(url):
+    """The cached favicon for this URL's host, or None.
+
+    An icon path that does not resolve is drawn as its own text, so this only
+    returns a path when the file is really there. www. is tried both ways,
+    because a browser may have visited either.
+    """
+    host = urlparse(url).netloc.replace(":", "_")
+    bare = host[4:] if host.startswith("www.") else host
+    for name in (host, bare, "www." + bare):
+        path = os.path.join(ICONS, name + ".png")
+        if os.path.isfile(path):
+            return path
+    return None
+
+
+for line in LINKS.strip().splitlines():
+    if not line.strip() or line.lstrip().startswith("#"):
+        continue
+    parts = [p.strip() for p in line.split("|")]
+    if len(parts) < 2:
+        continue
+    url, title = parts[0], parts[1]
+    row = {"id": url, "title": title, "subtitle": urlparse(url).netloc}
+    icon = parts[2] if len(parts) > 2 and parts[2] else favicon(url)
+    if icon:
+        row["icon"] = icon
+    print(json.dumps(row, ensure_ascii=False))

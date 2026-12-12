@@ -1,0 +1,36 @@
+# Sites you open by name. Type `facebook`, press Enter, and the site opens.
+#
+# Not a search box: there is no `{arg}` and nothing to type after the name.
+# That is what separates this from the quicklinks source, whose rows are search
+# boxes (`ghs ripgrep`). This one is the plain "take me to that site" row.
+#
+# The list of sites is in bin/weblinks-rows, one line each. Add a line there and
+# reload Look; there is no block per link.
+#
+# `format = "json"` is here for the per-row `icon`, as in the emoji source: a
+# row with no icon of its own shows the site's favicon, and the block's 🔗 when
+# there is none cached.
+#
+# One file for macOS, Linux and Windows, with nothing to change per platform.
+# Two things make that possible, and both are the point of this file:
+#
+#   `open`  is `python -m webbrowser`, which opens the system's default browser
+#           on every OS, instead of `open` (macOS) / `xdg-open` (Linux) /
+#           `start ""` (Windows), which exist on one OS each. `python3` is the
+#           name on macOS and Linux and `python` on Windows, so the line tries
+#           one and then the other. `||` means the same in sh and in cmd.
+#
+#   `cwd`   is a path key, so Look expands the `~` itself on every platform.
+#           In a command, `~` is the shell's job and cmd.exe has none. Running
+#           from the folder the script lives in means the command needs no
+#           path at all.
+#
+# Needs Python 3 on PATH.
+
+[weblinks]
+name   = "Weblinks"
+icon   = "🔗"
+format = "json"
+cwd    = "~/.look/bin"
+run    = "python3 weblinks-rows || python weblinks-rows"
+open   = "python3 -m webbrowser {id} || python -m webbrowser {id}"
