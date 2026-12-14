@@ -95,9 +95,10 @@ The **Platforms** column is what the author tested, not what might work.
 | Tile | Requires | Shows off | Platforms |
 | --- | --- | --- | --- |
 | [disk](disk) | none | `value`: a readout with a caption and a second line, on a `refresh` | macOS, Linux |
-| [lock](lock) | none | `press` with no `value`, a button with `confirm`, `icon` and `mnemonic` | macOS, Linux |
+| [lock](lock) | none | `press` with no `value`, a button with `confirm`, `icon` and `mnemonic` | macOS, Linux, Windows |
 | [next-meeting](next-meeting) | the `meeting` source, Full Disk Access | a long tile: `value` and `press` over one script, and the tint as a deadline | macOS |
-| [sleep](lock) | none | `press` with no `value`, a button with `confirm`, `icon` and `mnemonic` | macOS |
+| [signout](signout) | none | `press` with no `value`, a button with `confirm` and `mnemonic` | Windows |
+| [sleep](sleep) | none | `press` with no `value`, a button with `confirm`, `icon` and `mnemonic` | macOS, Windows |
 | [vpn](vpn) | NetworkManager (Linux), `scutil` (macOS) | `state` for the on/off treatment, and printing nothing to hide the tile | Linux, macOS |
 
 ## Read before you install

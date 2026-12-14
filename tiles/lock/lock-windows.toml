@@ -1,0 +1,25 @@
+# Lock the screen from the empty home screen. Windows.
+#
+# Merge into %USERPROFILE%\.look\super-actions.toml: put "lock" somewhere in
+# the `layout` drawing, then paste this block onto the end of the file.
+#
+# No `value`, so nothing ever runs on its own and there is nothing to display:
+# this tile draws the way Mic and Screensaver do, as a button.
+#
+# `rundll32.exe user32.dll,LockWorkStation` calls the Win32 LockWorkStation
+# API directly. It runs through `cmd /D /S /C` with no extra tools needed.
+# Test it once from Command Prompt before trusting the tile - group policy
+# (`DisableLockWorkstation`) can block locking on managed machines.
+
+[tiles.lock]
+press = "rundll32.exe user32.dll,LockWorkStation"
+title = "Lock"
+mnemonic = "L"
+
+# `icon` is left off: SF Symbol names mean nothing here, and none of the
+# strip's built-in glyphs is a padlock. Without `icon`, Windows draws the
+# default glyph.
+
+# Uncomment to arm on the first press and fire on the second, the way Restart
+# and Shut Down do. Locking is cheap to undo, so it ships without one.
+# confirm = "Lock the screen?"

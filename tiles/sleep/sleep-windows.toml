@@ -1,0 +1,29 @@
+# Put your PC to sleep. Windows.
+#
+# Merge into %USERPROFILE%\.look\super-actions.toml: put "sleep" somewhere in
+# the `layout` drawing, then paste this block onto the end of the file.
+#
+# No `value`, so nothing ever runs on its own and there is nothing to display:
+# this tile draws the way Mic and Screensaver do, as a button.
+#
+# Calls .NET's `Application.SetSuspendState` via built-in Windows PowerShell
+# instead of `rundll32.exe powrprof.dll,SetSuspendState 0,1,0`. `SetSuspendState`
+# does not match the callback signature `rundll32` expects, so calling it via
+# `rundll32` passes a non-zero `bHibernate` flag and hibernates whenever
+# hibernation is enabled (the Windows default for Fast Startup). Passing
+# `PowerState::Suspend` directly puts the PC to sleep without hibernating.
+#
+# Test it once before trusting the tile; wake behavior depends on your power
+# plan and Modern Standby / S3 support.
+
+[tiles.sleep]
+press = 'powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Application]::SetSuspendState([System.Windows.Forms.PowerState]::Suspend, $false, $false)"'
+title = "Sleep"
+mnemonic = "S"
+
+# Comment out if you do not want to confirm beforehand.
+confirm = "Put PC to sleep?"
+
+# `icon` is left off: SF Symbol names mean nothing here. On Windows, leave it
+# out for the default glyph or use a built-in strip glyph name (such as "theme"
+# for the moon glyph).
