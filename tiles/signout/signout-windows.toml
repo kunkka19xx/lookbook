@@ -1,0 +1,21 @@
+# Sign out of your Windows session from the empty home screen. Windows.
+#
+# Merge into %USERPROFILE%\.look\super-actions.toml: put "signout" somewhere
+# in the `layout` drawing, then paste this block onto the end of the file.
+#
+# No `value`, so nothing ever runs on its own and there is nothing to display:
+# this tile draws the way Mic and Screensaver do, as a button.
+#
+# `shutdown.exe /l` logs off the current user session immediately without
+# shutting down or restarting the machine. Open apps close and unsaved work
+# can be lost, so `confirm` is enabled by default. Test it once with nothing
+# unsaved open before trusting the tile.
+
+[tiles.signout]
+press = "shutdown.exe /l"
+title = "Sign Out"
+mnemonic = "O"
+confirm = "Sign out of Windows?"
+
+# `icon` is left off: SF Symbol names mean nothing here. Without `icon`,
+# Windows draws the default glyph.
