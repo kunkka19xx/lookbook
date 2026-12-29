@@ -85,14 +85,14 @@
       "id": "convert",
       "name": "Convert units",
       "description": "Unit conversion from one typed line, offline, with your own units in a file you keep.",
-      "platforms": ["macos"],
+      "platforms": ["macos", "linux", "windows"],
       "look": "0.7.5",
       "requires": ["python3"],
       "files": ["convert.toml"],
       "bin": ["convert"],
       "readme": "sources/convert/README.md",
       "path": "sources/convert/",
-      "hash": "sha256:e664341fb7fbdf27ed889cee06806b91198d6b605c557f63a7ad3b8b49f3a752"
+      "hash": "sha256:8748ff5826bf0ab840cedd46eedb6ed0799a4cd09ef990ae90e1a9a542f230fe"
     },
     {
       "id": "dev-projects",

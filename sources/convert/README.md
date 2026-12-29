@@ -26,12 +26,14 @@ read, and adding your own is a line in a file — which is the half of
 [look#413](https://github.com/kunkka19xx/look/issues/413) that makes the
 feature useful to anyone whose work does not happen in kilograms.
 
-**Requires.** Look v0.7.5 or newer (for `{arg}`), and `python3`. No library:
-the whole table is in `bin/convert`.
+**Requires.** Look v0.7.5 or newer (for `{arg}`), and Python 3 on your `PATH`
+(`python3` on macOS and Linux, `python` on Windows). No library: the whole
+table is in `bin/convert`.
 
-**Platforms.** macOS, where it was written and used. The clipboard is detected
-rather than hard-coded, so Linux should work; the one macOS line is `open -t`
-in `convert-rules`, which is `xdg-open` on Linux.
+**Platforms.** macOS, Linux and Windows. The platform-specific work lives in
+`bin/convert`, not in the `.toml`: the clipboard tool is detected at runtime,
+and the editor that opens your rules file branches on the OS, so there is no
+`open -t` / `xdg-open` / `start` command to change per platform.
 
 ## Install
 
@@ -40,6 +42,16 @@ cp sources/convert/*.toml ~/.look/sources/
 cp sources/convert/bin/convert ~/.look/bin/
 chmod +x ~/.look/bin/convert
 ```
+
+On Windows (PowerShell):
+
+```powershell
+copy sources\convert\convert.toml $env:USERPROFILE\.look\sources\
+copy sources\convert\bin\convert $env:USERPROFILE\.look\bin\
+```
+
+No `chmod` on Windows: the `.toml` runs it as
+`python "%USERPROFILE%\.look\bin\convert"`, so the file just has to be there.
 
 Reload with `Cmd+Shift+;` (macOS) or `Ctrl+Shift+;` (Linux, Windows).
 
@@ -118,13 +130,17 @@ tells you one is mass and the other length, and points at `conv kg`.
 
 ## Customise
 
-- **Where your rules live**: `LOOK_CONVERT_UNITS=~/dotfiles/units` in front of
-  the commands in `convert.toml`. Set there rather than exported from your
-  shell rc, which a login shell never reads.
+- **Where your rules live**: `bin/convert` reads `LOOK_CONVERT_UNITS`, which
+  defaults to `~/.look/convert.units`. Point it at `~/dotfiles/units` by putting
+  the assignment in front of the command in `convert.toml`, or — a login shell
+  never reads your shell rc — change the default at the top of `bin/convert`.
 - **How many digits**: `LOOK_CONVERT_DIGITS=10`, same place. Six by default;
   the exact value is in the panel regardless.
-- **`open -t`** in `convert-rules` is macOS. Linux: `xdg-open "$(…)"`. Or name
-  an editor: `open -a 'Zed' "$(…)"`, `code "$(…)"`.
+- **The editor** that opens your rules file is the system default, picked inside
+  `bin/convert`'s `edit` mode (`open -t` on macOS, `xdg-open` on Linux,
+  `os.startfile` on Windows). Pin one by editing that function, or replace
+  `convert-rules`' `do` with a direct command such as `code "$(…)"` — that line
+  then stops being portable.
 - **Add a whole dimension** the same way as a unit, in your own file — a base
   line and then rules against it:
 

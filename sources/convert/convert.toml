@@ -16,6 +16,24 @@
 # only as useful as the units YOU work in, and adding one is a line in
 # ~/.look/convert.units. Nothing is special-cased in code - Celsius is in the
 # same table as inches.
+#
+# One file for macOS, Linux and Windows. Two things make that possible, and
+# both keep the OS-specific parts out of this file and inside bin/convert:
+#
+#   - The `python` / `python3` split, and the `%USERPROFILE%` / `~` split, are
+#     the only places the two shells disagree. Look runs a command through `sh`
+#     on macOS and Linux and `cmd` on Windows; `||` means the same in both. On
+#     Windows the first half succeeds (`python` and `%USERPROFILE%` are real);
+#     on macOS and Linux it fails and the second half runs (`python3` and `~`,
+#     which `sh` expands). A `~` inside a command is the shell's job and `cmd`
+#     has none, which is why the two halves spell the path differently.
+#
+#   - Everything a platform actually does - choosing the clipboard tool, and
+#     opening the rules file in an editor - branches on the OS inside the
+#     script (see `clip` and `edit`), so no `open -t` / `xdg-open` / `start`
+#     lands here.
+#
+# Needs Python 3 on PATH (`python` on Windows, `python3` elsewhere).
 
 [convert]
 name    = "Convert units"
@@ -28,18 +46,18 @@ icon    = "📐"
 # `conv` with nothing after it shows the examples; a unit on its own
 # (`conv gib`) shows what that unit can become, which is how you find out what
 # is in the table without reading it.
-preview = "~/.look/bin/convert show {arg}"
+preview = 'python "%USERPROFILE%\.look\bin\convert" show {arg} || python3 ~/.look/bin/convert show {arg}'
 
 # Enter copies the headline - "22.0462 lb" - which is the line you would paste
-# into a message. The panel carries the exact value for when it matters. The
-# clipboard command lives in the script, so there is nothing platform-specific
-# in this file.
-do = ["~/.look/bin/convert line {arg} | ~/.look/bin/convert copy"]
+# into a message. The panel carries the exact value for when it matters. `clip`
+# computes and copies in one process, so there is no shell pipe here and the
+# clipboard command stays in the script.
+do = ['python "%USERPROFILE%\.look\bin\convert" clip {arg} || python3 ~/.look/bin/convert clip {arg}']
 
 
-# The "add a rule" half of the feature, as a file rather than a dialog: a rule
-# is one line of text, it belongs in your dotfiles with everything else, and
-# an editor is better at editing than anything a launcher could draw.
+# The "add a rule" half, as a file rather than a dialog: a rule is one line of
+# text, it belongs in your dotfiles, and an editor is better at it than
+# anything a launcher could draw.
 #
 # The preview shows the file as it stands, or what Enter would create. It
 # deliberately does not create anything itself: a preview runs merely because
@@ -48,8 +66,9 @@ do = ["~/.look/bin/convert line {arg} | ~/.look/bin/convert copy"]
 name    = "Conversion rules"
 aliases = ["convrules"]
 icon    = "📝"
-preview = "~/.look/bin/convert rules-show"
+preview = 'python "%USERPROFILE%\.look\bin\convert" rules-show || python3 ~/.look/bin/convert rules-show'
 
-# `open -t` is macOS: it opens the file in whatever your default text editor
-# is. On Linux use `xdg-open`, or name an editor outright.
-do = ['''open -t "$(~/.look/bin/convert rules)"''']
+# `edit` opens the rules file in the default editor, creating it if it is not
+# there yet. Which command opens it (`open -t`, `xdg-open`, `os.startfile`) is
+# the script's business, so this line is the same on every platform.
+do = ['python "%USERPROFILE%\.look\bin\convert" edit || python3 ~/.look/bin/convert edit']

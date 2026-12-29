@@ -2,6 +2,6 @@
 
 name        = "Convert units"
 description = "Unit conversion from one typed line, offline, with your own units in a file you keep."
-platforms   = ["macos"]
+platforms   = ["macos", "linux", "windows"]
 look        = "0.7.5"
 requires    = ["python3"]

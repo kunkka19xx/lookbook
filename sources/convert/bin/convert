@@ -2,7 +2,8 @@
 """Unit conversion from one typed line. Declared by ~/.look/sources/convert.toml.
 
     convert show 10 kg to lb       the panel
-    convert line 10 kg to lb       the one line Enter copies
+    convert clip 10 kg to lb       the one line, on the clipboard
+    convert edit                   open your rules file in an editor
     convert rules                  the path to your own rules, created if missing
     convert copy                   stdin onto the clipboard
 
@@ -357,8 +358,8 @@ language the preset table is written in:
 `convrules` opens that file, creating it if it is not there yet."""
 
 
-def copy_stdin():
-    data = sys.stdin.buffer.read()
+def copy_bytes(data):
+    """Put `data` on the clipboard, whichever tool the platform has."""
     for command in (["pbcopy"], ["wl-copy"], ["xclip", "-selection", "clipboard"],
                     ["xsel", "--clipboard", "--input"], ["clip.exe"]):
         try:
@@ -367,6 +368,54 @@ def copy_stdin():
         except (FileNotFoundError, subprocess.CalledProcessError):
             continue
     die("no clipboard tool found (pbcopy, wl-copy, xclip, xsel, clip.exe)")
+
+
+def copy_stdin():
+    copy_bytes(sys.stdin.buffer.read())
+
+
+def open_in_editor(path):
+    """Open `path` in the platform's default editor: nothing here is in the
+    .toml, where a command only one OS understands would have to be labelled."""
+    if os.name == "nt":
+        # A `.units` file has no association, so the first time Windows asks
+        # which app to open it with; once picked, that sticks. If it refuses,
+        # Notepad is always there.
+        try:
+            os.startfile(path)
+        except OSError:
+            subprocess.run(["notepad.exe", path])
+    elif sys.platform == "darwin":
+        subprocess.run(["open", "-t", path])
+    else:
+        subprocess.run(["xdg-open", path])
+
+
+RULES_TEMPLATE = (
+    "# Your own units, one per line. Same language as the presets:\n"
+    "#\n"
+    "#   name = <how many> <unit>\n"
+    "#\n"
+    "# The unit on the right has to be one convert already knows,\n"
+    "# which includes anything you defined on an earlier line.\n"
+    "# Names are case-insensitive and a trailing s is forgiven.\n"
+    "#\n"
+    "# ft = 0.3048 m\n"
+    "# story = 6 h\n"
+    "# sprint = 10 d\n"
+    "# cuppa = 0.284 l\n"
+)
+
+
+def ensure_rules():
+    """The rules file, created from RULES_TEMPLATE the first time. The path is
+    built with expanduser, so `~/.look/convert.units` resolves to the home
+    directory on every platform, including USERPROFILE on Windows."""
+    if not os.path.isfile(RULES):
+        os.makedirs(os.path.dirname(RULES), exist_ok=True)
+        with open(RULES, "w", encoding="utf-8") as handle:
+            handle.write(RULES_TEMPLATE)
+    return RULES
 
 
 def field(label, value):
@@ -403,28 +452,18 @@ if mode == "rules":
     # The "add a rule" half, as a file rather than a dialog: it is three lines
     # of text, it belongs in your dotfiles, and an editor is better at it than
     # anything a launcher could draw.
-    if not os.path.isfile(RULES):
-        os.makedirs(os.path.dirname(RULES), exist_ok=True)
-        with open(RULES, "w", encoding="utf-8") as handle:
-            handle.write(
-                "# Your own units, one per line. Same language as the presets:\n"
-                "#\n"
-                "#   name = <how many> <unit>\n"
-                "#\n"
-                "# The unit on the right has to be one convert already knows,\n"
-                "# which includes anything you defined on an earlier line.\n"
-                "# Names are case-insensitive and a trailing s is forgiven.\n"
-                "#\n"
-                "# ft = 0.3048 m\n"
-                "# story = 6 h\n"
-                "# sprint = 10 d\n"
-                "# cuppa = 0.284 l\n"
-            )
-    print(RULES)
+    print(ensure_rules())
     sys.exit(0)
 
-if mode not in ("show", "line"):
-    die(f'no such mode: "{mode}"', "one of show, line, rules, rules-show, copy")
+if mode == "edit":
+    # The same file, opened. The opener branches on the platform in
+    # open_in_editor, so the .toml needs no `open -t` / `xdg-open` / `start`.
+    open_in_editor(ensure_rules())
+    sys.exit(0)
+
+if mode not in ("show", "line", "clip"):
+    die(f'no such mode: "{mode}"',
+        "one of show, line, clip, rules, rules-show, edit, copy")
 
 if not words:
     if mode == "show":
@@ -473,6 +512,14 @@ headline = f"{pretty(result)} {target.name}"
 
 if mode == "line":
     sys.stdout.write(headline)
+    sys.exit(0)
+
+if mode == "clip":
+    # `do` copies the headline, which is the line you would paste into a
+    # message. Computed and copied here, in one process: no shell pipe, which
+    # is the platform-specific thing the .toml then has nothing to say about.
+    sys.stdout.write(headline)
+    copy_bytes(headline.encode())
     sys.exit(0)
 
 exact = repr(result)
